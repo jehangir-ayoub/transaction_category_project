@@ -2,14 +2,28 @@
 
 ##  Overview
 
-This project is a backend-only AI-powered service that categorizes financial transactions using LLMs.
+This project implements an AI-powered transaction categorization service using Django REST.
+
+It takes transaction details and predicts the most appropriate category using LLMs, leveraging historical data and company context.
+
+The system is designed with a model-agnostic architecture and supports fallback between multiple LLM providers.
 
 It leverages a **model-agnostic architecture** with fallback support:
 
 * Primary: Gemini
 * Fallback: OpenAI
 
----
+---##  PROMPT STRATEGY
+
+The prompt includes:
+- Historical transactions
+- Chart of accounts
+- Industry context
+
+The model is instructed to:
+- Return STRICT JSON
+- Choose only from provided categories
+- Provide a confidence score
 
 ##  Setup
 
@@ -90,6 +104,15 @@ Option 2: Postman (Recommended)
 ##  Architecture
 
 ```
+The system follows a layered architecture:
+
+API Layer → Handles HTTP requests
+Service Layer → Orchestrates categorization logic
+Context Builder → Constructs structured prompt
+LLM Layer → Handles model interaction (Gemini/OpenAI)
+Response Formatter → Ensures deterministic JSON output
+
+
 API Layer → Service Layer → Context Builder → LLM → Response Formatter
 ```
 
@@ -104,9 +127,15 @@ API Layer → Service Layer → Context Builder → LLM → Response Formatter
 ---
 
 ##  Error Handling
+The system uses a fallback mechanism:
 
-* If Gemini fails → fallback to OpenAI
-* If both fail → returns safe fallback response
+1. Gemini (primary - cost efficient)
+2. OpenAI (fallback)
+3. Graceful failure response
+
+This ensures reliability and avoids vendor lock-in.
+
+
 
 ---
 
